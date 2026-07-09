@@ -39,7 +39,7 @@ RUN apk --no-cache add \
 COPY --from=backend-builder /app/bin/nw-mapper-api ./
 
 # Copy frontend build (if built)
-COPY --from=frontend-builder /app/frontend/build ./frontend/build 2>/dev/null || true
+COPY --from=frontend-builder /app/frontend/build ./frontend/build
 
 # Expose ports
 EXPOSE 8080

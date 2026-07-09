@@ -81,12 +81,12 @@ func (a *Aggregator) GetAnalysisResult() *models.AnalysisResult {
 
 	redundancySummary := a.annotateReliabilityLocked()
 
-	var nodes []*models.NetworkNode
+	nodes := make([]*models.NetworkNode, 0, len(a.nodes))
 	for _, node := range a.nodes {
 		nodes = append(nodes, node)
 	}
 
-	var edges []*models.NetworkEdge
+	edges := make([]*models.NetworkEdge, 0, len(a.edges))
 	for _, edge := range a.edges {
 		edges = append(edges, edge)
 	}
@@ -189,7 +189,7 @@ func (a *Aggregator) mergeNode(dest, src *models.NetworkNode) {
 }
 
 func (a *Aggregator) generateTable(nodes []*models.NetworkNode) []*models.TableRow {
-	var rows []*models.TableRow
+	rows := make([]*models.TableRow, 0, len(nodes))
 
 	for _, node := range nodes {
 		ips := append([]string{}, node.IPv4...)

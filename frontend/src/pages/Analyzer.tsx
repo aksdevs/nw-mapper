@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { FaCode, FaProjectDiagram, FaSearch, FaTable } from 'react-icons/fa';
 import Diagram from '../components/Diagram';
 import ResultsTable from '../components/ResultsTable';
 import apiClient from '../services/api';
@@ -89,7 +90,7 @@ const Analyzer: React.FC = () => {
                         disabled={loading || !url}
                         className="submit-button"
                     >
-                        {loading ? 'Analyzing...' : 'Start Analysis'}
+                        <><FaSearch aria-hidden="true" />{loading ? 'Analyzing...' : 'Analyze'}</>
                     </button>
                 </form>
 
@@ -122,18 +123,21 @@ const Analyzer: React.FC = () => {
                             className={`tab ${activeTab === 'diagram' ? 'active' : ''}`}
                             onClick={() => setActiveTab('diagram')}
                         >
+                            <FaProjectDiagram aria-hidden="true" />
                             Diagram
                         </button>
                         <button
                             className={`tab ${activeTab === 'table' ? 'active' : ''}`}
                             onClick={() => setActiveTab('table')}
                         >
+                            <FaTable aria-hidden="true" />
                             Table
                         </button>
                         <button
                             className={`tab ${activeTab === 'raw' ? 'active' : ''}`}
                             onClick={() => setActiveTab('raw')}
                         >
+                            <FaCode aria-hidden="true" />
                             Raw JSON
                         </button>
                     </div>
@@ -152,7 +156,7 @@ const Analyzer: React.FC = () => {
 
             {!loading && !results && (
                 <div className="placeholder">
-                    <p>Enter a URL or IP address above and click "Start Analysis"</p>
+                    <p>Enter a target and run an analysis</p>
                     <p className="examples">
                         Examples: <code>github.com</code> <code>cloudflare.com</code> <code>1.1.1.1</code>
                     </p>

@@ -66,15 +66,23 @@ class ApiClient {
     async getResults(jobId: string): Promise<AnalysisResults> {
         try {
             const response = await this.client.get<AnalysisResultPayload>(`/api/results/${jobId}`);
+            const payload = response.data;
+            const normalizedPayload: AnalysisResultPayload = {
+                ...payload,
+                nodes: Array.isArray(payload.nodes) ? payload.nodes : [],
+                edges: Array.isArray(payload.edges) ? payload.edges : [],
+                table: Array.isArray(payload.table) ? payload.table : [],
+            };
+
             return {
                 jobId,
-                status: response.data.metadata?.error ? 'error' : 'completed',
-                url: response.data.metadata?.target ?? '',
-                startTime: response.data.start_time,
-                endTime: response.data.end_time,
-                duration: response.data.duration_seconds,
-                results: response.data,
-                error: response.data.metadata?.error,
+                status: normalizedPayload.metadata?.error ? 'error' : 'completed',
+                url: normalizedPayload.metadata?.target ?? '',
+                startTime: normalizedPayload.start_time,
+                endTime: normalizedPayload.end_time,
+                duration: normalizedPayload.duration_seconds,
+                results: normalizedPayload,
+                error: normalizedPayload.metadata?.error,
             };
         } catch (error) {
             throw this.handleError(error);

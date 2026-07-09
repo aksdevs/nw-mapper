@@ -1,193 +1,221 @@
 .analyzer-container {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 18px;
+}
+
+.analyzer-input-section,
+.results-section,
+.placeholder {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-soft);
 }
 
 .analyzer-input-section {
-  background: white;
-  padding: 1.5rem;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  padding: 18px;
 }
 
 .analyzer-form {
-  display: flex;
-  gap: 1rem;
-  flex-wrap: wrap;
-  align-items: flex-end;
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto;
+  gap: 14px;
+  align-items: end;
 }
 
 .form-group {
-  flex: 1;
-  min-width: 250px;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 7px;
+  min-width: 0;
 }
 
 .form-group label {
-  font-weight: 600;
-  color: #333;
-  font-size: 0.95rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
 }
 
 .url-input {
-  padding: 0.75rem;
-  border: 2px solid #e0e0e0;
-  border-radius: 4px;
-  font-size: 1rem;
-  transition: all 0.3s ease;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  color: var(--text);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.url-input::placeholder {
+  color: var(--faint);
 }
 
 .url-input:focus {
-  outline: none;
-  border-color: #667eea;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  background: #fff;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(23, 105, 170, 0.13);
 }
 
 .url-input:disabled {
-  background-color: #f5f5f5;
+  color: var(--faint);
   cursor: not-allowed;
+}
+
+.submit-button,
+.tab,
+.export-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
 .submit-button {
-  padding: 0.75rem 1.5rem;
-  background: linear-gradient(135deg, #667eea, #764ba2);
-  color: white;
-  border: none;
-  border-radius: 4px;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  height: fit-content;
+  min-height: 46px;
+  padding: 0 18px;
+  color: #fff;
+  background: var(--primary);
+  border-radius: 7px;
+  font-weight: 800;
+  box-shadow: 0 8px 18px rgba(23, 105, 170, 0.22);
+  transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .submit-button:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 12px rgba(102, 126, 234, 0.4);
+  background: var(--primary-strong);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(23, 105, 170, 0.27);
 }
 
 .submit-button:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: not-allowed;
+  box-shadow: none;
+}
+
+.progress-info,
+.error-message {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 7px;
+  font-size: 0.92rem;
 }
 
 .progress-info {
-  margin-top: 1rem;
-  padding: 1rem;
-  background: #f0f7ff;
-  border-left: 4px solid #667eea;
-  border-radius: 4px;
+  background: var(--primary-soft);
+  border: 1px solid #c9e2f6;
+  color: #194c72;
 }
 
-.progress-info p {
-  margin: 0.5rem 0;
-  color: #333;
+.progress-info p,
+.error-message p {
+  margin: 3px 0;
 }
 
 .error-message {
-  margin-top: 1rem;
-  padding: 1rem;
-  background: #ffe0e0;
-  border-left: 4px solid #ff4444;
-  border-radius: 4px;
-  color: #d32f2f;
+  background: #fff1ef;
+  border: 1px solid #f3c6c0;
+  color: var(--danger);
 }
 
 .results-section {
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   overflow: hidden;
 }
 
 .tabs {
   display: flex;
-  border-bottom: 2px solid #e0e0e0;
-  background: #f9f9f9;
+  gap: 6px;
+  padding: 8px;
+  background: var(--surface-muted);
+  border-bottom: 1px solid var(--border);
 }
 
 .tab {
-  flex: 1;
-  padding: 1rem;
-  border: none;
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 0 14px;
+  color: var(--muted);
   background: transparent;
-  cursor: pointer;
-  font-size: 1rem;
-  font-weight: 600;
-  color: #666;
-  border-bottom: 3px solid transparent;
-  transition: all 0.3s ease;
+  border-radius: 6px;
+  font-weight: 800;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .tab:hover {
-  background: #f0f0f0;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.58);
 }
 
 .tab.active {
-  color: #667eea;
-  border-bottom-color: #667eea;
+  color: var(--primary-strong);
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(29, 42, 59, 0.08);
 }
 
 .tab-content {
-  padding: 2rem;
-  min-height: 400px;
+  padding: 18px;
+  min-height: 380px;
 }
 
 .raw-json {
-  background: #f5f5f5;
-  padding: 1rem;
-  border-radius: 4px;
-  overflow-x: auto;
-  font-size: 0.85rem;
-  line-height: 1.5;
-  max-height: 600px;
-  overflow-y: auto;
-  color: #333;
+  margin: 0;
+  max-height: 620px;
+  overflow: auto;
+  padding: 16px;
+  color: #d6e7ff;
+  background: #142033;
+  border-radius: 7px;
+  font-size: 0.84rem;
+  line-height: 1.55;
 }
 
 .placeholder {
-  padding: 3rem 2rem;
+  padding: 44px 24px;
+  color: var(--muted);
   text-align: center;
-  color: #999;
 }
 
 .placeholder p {
-  margin: 1rem 0;
-  font-size: 1.1rem;
+  margin: 0;
+  font-size: 1rem;
 }
 
-.examples {
-  font-size: 0.95rem;
+.placeholder .examples {
+  margin-top: 12px;
+  color: var(--faint);
+  font-size: 0.9rem;
 }
 
 .examples code {
-  background: #f0f0f0;
-  padding: 0.25rem 0.5rem;
-  border-radius: 3px;
-  font-family: 'Courier New', monospace;
-  margin: 0 0.25rem;
-  color: #667eea;
+  display: inline-block;
+  margin: 4px 3px 0;
+  padding: 4px 8px;
+  color: var(--primary-strong);
+  background: var(--primary-soft);
+  border: 1px solid #cde3f5;
+  border-radius: 6px;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 760px) {
   .analyzer-form {
-    flex-direction: column;
+    grid-template-columns: 1fr;
   }
 
-  .form-group {
-    min-width: 100%;
+  .submit-button {
+    width: 100%;
   }
 
   .tabs {
-    flex-wrap: wrap;
+    overflow-x: auto;
   }
 
-  .tab {
-    flex: 1 1 33%;
-    padding: 0.75rem;
-    font-size: 0.9rem;
+  .tab-content {
+    padding: 14px;
   }
 }

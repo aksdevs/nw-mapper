@@ -1,10 +1,13 @@
 import React, { useMemo } from 'react';
-import { AnalysisResults } from '../types';
+import { FaDownload, FaSearch, FaSort, FaSortDown, FaSortUp } from 'react-icons/fa';
+import { AnalysisResults, TableRow } from '../types';
 import './ResultsTable.css';
 
 interface ResultsTableProps {
     results: AnalysisResults;
 }
+
+const toArray = <T,>(value: T[] | null | undefined): T[] => Array.isArray(value) ? value : [];
 
 const columns = [
     { key: 'device_type', label: 'Device Type' },
@@ -28,11 +31,20 @@ const ResultsTable: React.FC<ResultsTableProps> = ({ results }) => {
         key: string;
         direction: 'asc' | 'desc';
     }>({ key: 'failure_point', direction: 'desc' });
+    const [searchTerm, setSearchTerm] = React.useState('');
+
+    const tableRows = useMemo(() => toArray(results.results?.table), [results.results?.table]);
+    const normalizedSearch = searchTerm.trim().toLowerCase();
+
+    const filteredRows = useMemo(() => {
+        if (!normalizedSearch) {
+            return tableRows;
+        }
+        return tableRows.filter((row) => rowMatchesSearch(row, normalizedSearch));
+    }, [tableRows, normalizedSearch]);
 
     const sortedRows = useMemo(() => {
-        if (!results.results?.table) return [];
-
-        return [...results.results.table].sort((a, b) => {
+        return [...filteredRows].sort((a, b) => {
             const aVal = sortConfig.key === 'confidence_interval' ? a.confidence_min : (a as any)[sortConfig.key];
             const bVal = sortConfig.key === 'confidence_interval' ? b.confidence_min : (b as any)[sortConfig.key];
 
@@ -43,7 +55,7 @@ const ResultsTable: React.FC<ResultsTableProps> = ({ results }) => {
             const comparison = aVal > bVal ? 1 : -1;
             return sortConfig.direction === 'asc' ? comparison : -comparison;
         });
-    }, [results, sortConfig]);
+    }, [filteredRows, sortConfig]);
 
     const handleSort = (key: string) => {
         setSortConfig((prev) => ({
@@ -61,10 +73,10 @@ const ResultsTable: React.FC<ResultsTableProps> = ({ results }) => {
     };
 
     const exportToCSV = () => {
-        if (!results.results?.table) return;
+        if (sortedRows.length === 0) return;
 
         const headers = columns.map((column) => column.label);
-        const rows = results.results.table.map((row) => [
+        const rows = sortedRows.map((row) => [
             row.device_type,
             row.ipv4 || '',
             row.ipv6 || '',
@@ -91,78 +103,135 @@ const ResultsTable: React.FC<ResultsTableProps> = ({ results }) => {
         window.URL.revokeObjectURL(downloadUrl);
     };
 
-    if (!results.results?.table || sortedRows.length === 0) {
-        return <div className="table-error">No table data available</div>;
-    }
-
     const emptyValue = '-';
 
     return (
         <div className="results-table-container">
             <div className="table-header">
-                <h3>Analysis Results</h3>
-                <button onClick={exportToCSV} className="export-button">
-                    Export CSV
-                </button>
+                <div>
+                    <h3>Analysis Results</h3>
+                    <p>{sortedRows.length} of {tableRows.length} entries</p>
+                </div>
+                <div className="table-actions">
+                    <label className="table-search">
+                        <FaSearch aria-hidden="true" />
+                        <input
+                            type="search"
+                            value={searchTerm}
+                            onChange={(event) => setSearchTerm(event.target.value)}
+                            placeholder="Search results"
+                            aria-label="Search table results"
+                        />
+                    </label>
+                    <button onClick={exportToCSV} className="export-button" disabled={sortedRows.length === 0}>
+                        <FaDownload aria-hidden="true" />
+                        Export CSV
+                    </button>
+                </div>
             </div>
 
-            <div className="table-wrapper">
-                <table className="results-table">
-                    <thead>
-                        <tr>
-                            {columns.map((column) => (
-                                <th key={column.key} onClick={() => handleSort(column.key)}>
-                                    {column.label} <span className="sort-icon">Sort</span>
-                                </th>
-                            ))}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {sortedRows.map((row) => (
-                            <tr key={row.id} className={row.failure_point ? 'failure-row' : ''}>
-                                <td>
-                                    <span className={`device-badge device-${sanitizeClass(row.device_type)}`}>
-                                        {formatLabel(row.device_type)}
-                                    </span>
-                                </td>
-                                <td><code>{row.ipv4 || emptyValue}</code></td>
-                                <td><code>{row.ipv6 || emptyValue}</code></td>
-                                <td>{row.port || emptyValue}</td>
-                                <td><code>{row.mac_address || emptyValue}</code></td>
-                                <td>{row.dns_name || emptyValue}</td>
-                                <td>{row.vendor || 'Unknown'}</td>
-                                <td><code>{row.vendor_oui || emptyValue}</code></td>
-                                <td><code>{row.layers || emptyValue}</code></td>
-                                <td>{row.redundancy_status ? <span className={`status-badge status-${sanitizeClass(row.redundancy_status)}`}>{formatLabel(row.redundancy_status)}</span> : emptyValue}</td>
-                                <td>{row.redundancy_mode ? <span className={`redundancy-badge redundancy-${sanitizeClass(row.redundancy_mode)}`}>{formatLabel(row.redundancy_mode)}</span> : emptyValue}</td>
-                                <td>{row.failure_point ? <span className="failure-badge">Single point</span> : <span className="ok-badge">Redundant</span>}</td>
-                                <td>
-                                    <div className="confidence-bar">
-                                        <div
-                                            className="confidence-fill"
-                                            style={{
-                                                width: `${row.confidence * 100}%`,
-                                                backgroundColor: getConfidenceColor(row.confidence),
-                                            }}
-                                        />
-                                        <span className="confidence-text">
-                                            {(row.confidence * 100).toFixed(0)}%
-                                        </span>
-                                    </div>
-                                </td>
-                                <td><code>{formatConfidenceInterval(row.confidence_min, row.confidence_max)}</code></td>
+            {sortedRows.length === 0 ? (
+                <div className="table-error">
+                    {tableRows.length === 0 ? 'No table data available' : 'No rows match your search'}
+                </div>
+            ) : (
+                <div className="table-wrapper">
+                    <table className="results-table">
+                        <thead>
+                            <tr>
+                                {columns.map((column) => {
+                                    const isSorted = sortConfig.key === column.key;
+                                    const SortIcon = isSorted ? (sortConfig.direction === 'asc' ? FaSortUp : FaSortDown) : FaSort;
+
+                                    return (
+                                        <th key={column.key}>
+                                            <span>{column.label}</span>
+                                            <button
+                                                type="button"
+                                                className={`sort-button ${isSorted ? 'active' : ''}`}
+                                                onClick={() => handleSort(column.key)}
+                                                aria-label={`Sort by ${column.label} ${isSorted && sortConfig.direction === 'asc' ? 'descending' : 'ascending'}`}
+                                                title={`Sort by ${column.label}`}
+                                            >
+                                                <SortIcon aria-hidden="true" />
+                                            </button>
+                                        </th>
+                                    );
+                                })}
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
+                        </thead>
+                        <tbody>
+                            {sortedRows.map((row) => (
+                                <tr key={row.id} className={row.failure_point ? 'failure-row' : ''}>
+                                    <td>
+                                        <span className={`device-badge device-${sanitizeClass(row.device_type)}`}>
+                                            {formatLabel(row.device_type)}
+                                        </span>
+                                    </td>
+                                    <td><code>{row.ipv4 || emptyValue}</code></td>
+                                    <td><code>{row.ipv6 || emptyValue}</code></td>
+                                    <td>{row.port || emptyValue}</td>
+                                    <td><code>{row.mac_address || emptyValue}</code></td>
+                                    <td>{row.dns_name || emptyValue}</td>
+                                    <td>{row.vendor || 'Unknown'}</td>
+                                    <td><code>{row.vendor_oui || emptyValue}</code></td>
+                                    <td><code>{row.layers || emptyValue}</code></td>
+                                    <td>{row.redundancy_status ? <span className={`status-badge status-${sanitizeClass(row.redundancy_status)}`}>{formatLabel(row.redundancy_status)}</span> : emptyValue}</td>
+                                    <td>{row.redundancy_mode ? <span className={`redundancy-badge redundancy-${sanitizeClass(row.redundancy_mode)}`}>{formatLabel(row.redundancy_mode)}</span> : emptyValue}</td>
+                                    <td>{row.failure_point ? <span className="failure-badge">Single point</span> : <span className="ok-badge">Redundant</span>}</td>
+                                    <td>
+                                        <div className="confidence-bar">
+                                            <div
+                                                className="confidence-fill"
+                                                style={{
+                                                    width: `${row.confidence * 100}%`,
+                                                    backgroundColor: getConfidenceColor(row.confidence),
+                                                }}
+                                            />
+                                            <span className="confidence-text">
+                                                {(row.confidence * 100).toFixed(0)}%
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td><code>{formatConfidenceInterval(row.confidence_min, row.confidence_max)}</code></td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
 
             <div className="table-footer">
-                <p>Total: {sortedRows.length} entries{results.url ? ` | URL: ${results.url}` : ''}</p>
+                <p>Total: {tableRows.length} entries{results.url ? ` | URL: ${results.url}` : ''}</p>
             </div>
         </div>
     );
 };
+
+function rowMatchesSearch(row: TableRow, term: string): boolean {
+    return [
+        row.id,
+        row.device_type,
+        row.ipv4,
+        row.ipv6,
+        row.port,
+        row.mac_address,
+        row.dns_name,
+        row.vendor,
+        row.vendor_oui,
+        row.layers,
+        row.redundancy_status,
+        row.redundancy_mode,
+        row.redundancy_group,
+        row.failure_point ? 'single point failure' : 'redundant',
+        row.confidence,
+        row.confidence_min,
+        row.confidence_max,
+        ...(row.sources || []),
+    ]
+        .filter((value) => value !== undefined && value !== null)
+        .some((value) => String(value).toLowerCase().includes(term));
+}
 
 function formatConfidenceInterval(min?: number, max?: number): string {
     if (typeof min !== 'number' || typeof max !== 'number') {

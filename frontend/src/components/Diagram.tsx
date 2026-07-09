@@ -6,6 +6,8 @@ interface DiagramProps {
     results: AnalysisResults;
 }
 
+const toArray = <T,>(value: T[] | null | undefined): T[] => Array.isArray(value) ? value : [];
+
 interface LayerNode {
     id: string;
     title: string;
@@ -30,9 +32,12 @@ interface LayerGroup {
 const emptyValue = '-';
 
 const Diagram: React.FC<DiagramProps> = ({ results }) => {
-    const layers = useMemo(() => buildLayerGroups(results.results?.nodes || []), [results.results]);
+    const payload = results.results;
+    const nodes = useMemo(() => toArray(payload?.nodes), [payload?.nodes]);
+    const edges = useMemo(() => toArray(payload?.edges), [payload?.edges]);
+    const layers = useMemo(() => buildLayerGroups(nodes), [nodes]);
 
-    if (!results.results) {
+    if (!payload) {
         return <div className="diagram-error">No results available</div>;
     }
 
@@ -41,8 +46,8 @@ const Diagram: React.FC<DiagramProps> = ({ results }) => {
             <div className="diagram-header">
                 <h3>Network Topology</h3>
                 <div className="diagram-summary">
-                    <span>{results.results.nodes.length} devices</span>
-                    <span>{results.results.edges.length} links</span>
+                    <span>{nodes.length} devices</span>
+                    <span>{edges.length} links</span>
                     {results.url && <span>{results.url}</span>}
                 </div>
             </div>
