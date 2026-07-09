@@ -1,0 +1,248 @@
+.diagram-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.diagram-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.diagram-header h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: #222;
+}
+
+.diagram-summary {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  color: #4b5563;
+  font-size: 0.85rem;
+}
+
+.diagram-summary span {
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  padding: 0.25rem 0.5rem;
+  background: #fff;
+}
+
+.layer-map {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #d9dee8;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.layer-band {
+  position: relative;
+  display: grid;
+  grid-template-columns: 210px 1fr;
+  gap: 1rem;
+  min-height: 126px;
+  padding: 1rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.layer-band:last-child {
+  border-bottom: 0;
+}
+
+.layer-l7 {
+  background: #f7fbff;
+}
+
+.layer-l6 {
+  background: #f8f7ff;
+}
+
+.layer-l5 {
+  background: #fff7fb;
+}
+
+.layer-l4 {
+  background: #f7fff9;
+}
+
+.layer-l3 {
+  background: #fffaf2;
+}
+
+.layer-l2 {
+  background: #fbf8ff;
+}
+
+.layer-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: #1f2937;
+}
+
+.layer-label strong {
+  font-size: 1.55rem;
+  letter-spacing: 0;
+}
+
+.layer-label span {
+  font-weight: 700;
+}
+
+.layer-label small {
+  color: #6b7280;
+  line-height: 1.35;
+}
+
+.layer-nodes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  align-content: start;
+}
+
+.topology-node {
+  border: 1px solid #cfd6e3;
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: 6px;
+  padding: 0.75rem;
+  min-height: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+.node-title-row {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.node-title {
+  font-weight: 700;
+  color: #111827;
+  overflow-wrap: anywhere;
+}
+
+.node-type {
+  white-space: nowrap;
+  border-radius: 4px;
+  padding: 0.15rem 0.4rem;
+  background: #eef2ff;
+  color: #3730a3;
+  font-size: 0.72rem;
+  text-transform: capitalize;
+}
+
+.node-detail,
+.node-meta {
+  color: #4b5563;
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+}
+
+.node-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+
+.node-router,
+.node-edge_router {
+  border-left: 4px solid #f59e0b;
+}
+
+.node-server,
+.node-load_balancer {
+  border-left: 4px solid #2563eb;
+}
+
+.node-nic,
+.node-switch {
+  border-left: 4px solid #7c3aed;
+}
+
+.layer-empty {
+  border: 1px dashed #cbd5e1;
+  border-radius: 6px;
+  color: #64748b;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.layer-connector {
+  position: absolute;
+  left: 105px;
+  bottom: -14px;
+  width: 2px;
+  height: 28px;
+  background: #94a3b8;
+  z-index: 1;
+}
+
+.diagram-error {
+  padding: 2rem;
+  text-align: center;
+  color: #6b7280;
+  background: #f8fafc;
+  border-radius: 6px;
+}
+
+@media (max-width: 800px) {
+  .layer-band {
+    grid-template-columns: 1fr;
+  }
+
+  .layer-connector {
+    display: none;
+  }
+}
+.node-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.node-badge {
+  border-radius: 4px;
+  padding: 0.15rem 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-transform: capitalize;
+}
+
+.node-badge.status-active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.node-badge.redundancy-active_active {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.node-badge.redundancy-single_observed {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.node-badge.failure-point {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.topology-node.node-failure {
+  border-color: #f97316;
+  box-shadow: inset 3px 0 0 #f97316, 0 1px 2px rgba(15, 23, 42, 0.06);
+}

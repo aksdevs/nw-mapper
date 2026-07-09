@@ -1,0 +1,54 @@
+# Go
+*.o
+*.a
+*.so
+__pycache__
+bin/
+dist/
+*.out
+*.test
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Node
+node_modules/
+npm-debug.log
+yarn-error.log
+.env
+.env.local
+
+# Build
+build/
+dist/
+frontend/build/
+
+# Docker
+.dockerignore
+docker-compose.override.yml
+
+# Logs
+logs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+coverage/
+*.cover
+
+# Misc
+.cache/
+temp/
+
+# Local cache and artifacts
+.gocache/
+.gomodcache/
+api.exe
